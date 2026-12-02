@@ -24,15 +24,14 @@ cat ~/.vpstack/projects/$SLUG/domain_config.yaml
 
 ## Running B1 McAdams baseline
 
-The B1 script lives in skills/vp-baseline-compare/SKILL.md Step 4 as an inline template.
-Extract it, write to /tmp/vp_b1_run.py, then:
+B1 ships as the `vpstack-b1` binary:
 
 ```bash
 # ⚠ If audio is not 16kHz, resample first:
 # sox input.wav -r 16000 output.wav
 
-python3 /tmp/vp_b1_run.py --data_path /path/to/audio --seed 42
-# pip install soundfile scipy numpy  (if needed)
+~/.claude/skills/vpstack/bin/vpstack-b1 --data_path /path/to/audio --seed 42
+# pip install soundfile scipy numpy  (if needed; or: vpstack-deps install b1)
 ```
 
 ## Running skills in Cursor

@@ -23,6 +23,7 @@
 #
 # Output (JSON on stdout): {ok, condition, eer_overall, eer_female, eer_male, n_trials}
 
+# shellcheck disable=SC2034  # --output_format is accepted for CLI compatibility
 set -euo pipefail
 
 ANONYMIZED=""

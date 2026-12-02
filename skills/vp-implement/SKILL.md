@@ -2,12 +2,12 @@
 name: vp-implement
 version: 0.1.0-dev
 description: |
-  Orchestrated implementation of a voice-anonymization recipe component (recipe runner, MCP tool,
+  Orchestrated implementation of a voice-anonymization recipe component (recipe runner, bin script,
   or hparams YAML). Reads the latest /vp-hypothesis, enforces the recipe-shape contract from
   CLAUDE.md (CLI args, JSON output, deterministic mode, lazy weight fetching), gates atomic
   commits with no placeholder hparams, auto-runs /vp-repro-check, verifies the 7 critical CG
   tests still pass, and logs the result so /vp-writeup can find it. Use when implementing B2,
-  the attacker, ecapa_farthest, hifigan_anon, or any new MCP tool. Distinct from generic Claude
+  the attacker, ecapa_farthest, hifigan_anon, or any new bin script. Distinct from generic Claude
   Code editing — gates the implementation against the 5 silent-drift failure modes specific to
   voice-privacy research. (vpstack)
   Voice triggers: "implement", "build the recipe", "code up B2", "ship the attacker", "write the recipe".
@@ -81,7 +81,7 @@ Validate every path resolves under `your project code in recipes/` or ``. Otherw
 > "Which contract?"
 >
 > A) Recipe runner (run.py shape: --data_path, --seed, --output_format, single JSON line on stdout)
-> B) MCP tool (returns ToolResult; codes from ERROR_CODES allowlist)
+> B) Bin script (single JSON object on stdout, errors on stderr, non-zero exit on failure)
 > C) Hparams YAML only
 > D) Combination
 
@@ -124,18 +124,18 @@ Inform the agent of these invariants — re-check before EACH commit:
      sys.exit(1 if bad else 0); print('placeholder keys:', bad)" "$YAML_PATH" \
      || { echo BLOCKED: PLACEHOLDER_HPARAMS; exit 1; }
    ```
-3. **Tests added alongside code.** MCP tool → `tests/mcp/test_{tool}.py`. Recipe → `tests/recipes/test_{name}_smoke.py`. Never edit existing CI workflows or existing tests (rule #6).
+3. **Tests added alongside code.** Binary → `tests/{tool}.bats`. Recipe → `tests/recipes/test_{name}_smoke.py`. Never edit existing CI workflows or existing tests (rule #6).
 4. **Recipe-runner contract** (`$CONTRACT_TYPE` ∈ {A, D}):
    - argparse: `--data_path`, `--seed` (int, default 42), `--output_format` ∈ {json, human}
    - `output_format == "json"` → single `print(json.dumps({...}))` on stdout
    - Progress to stderr ≥ every 30s
    - `torch.use_deterministic_algorithms(True)` if hparams set `deterministic: true`
    - Lazy weights via `huggingface_hub.snapshot_download` — never bundle
-5. **MCP-tool contract** (`$CONTRACT_TYPE` ∈ {B, D}):
-   - Returns `ToolResult` via `ok()` / `err()` (from `vpstack_mcp.errors`)
-   - Every `err()` code is in `ERROR_CODES` frozenset
-   - No unhandled exceptions
-   - Registered in `_TOOLS` in `server.py`, imported in `tools/__init__.py`
+5. **Bin-script contract** (`$CONTRACT_TYPE` ∈ {B, D}):
+   - Single JSON object on stdout for success; diagnostics on stderr
+   - Non-zero exit and a clean message on bad arguments (no stack traces)
+   - `--help` prints the usage header
+   - Covered by a bats test in `tests/`
 
 If any invariant fails before commit, BLOCK and surface the specific issue.
 
@@ -151,7 +151,7 @@ Branch by `$CONTRACT_TYPE`:
 
 **A — Recipe runner:**
 ```bash
-python3 /tmp/vp_b1_run.py  # use the McAdams script from vp-baseline-compare for B1; adapt for other recipes \
+~/.claude/skills/vpstack/bin/vpstack-b1 \
     --data_path tests/fixtures/librispeech_clip \
     --seed 42 --output_format json | tail -1 > /tmp/impl-out.json
 python -c "
@@ -163,7 +163,7 @@ sys.exit(1 if missing else 0)
 " || { echo BLOCKED: CONTRACT_VIOLATION; exit 1; }
 ```
 
-**B — MCP tool:** import the new module, call its `handle(...)` with synthetic args, assert `ToolResult` shape and `error.code in ERROR_CODES`.
+**B — Bin script:** run it with `--help` and with missing required args; assert a clean error and non-zero exit, then run `bats tests/`.
 
 **C — Hparams YAML only:** Step 8 covers it.
 
@@ -242,7 +242,7 @@ Date: <ISO 8601>
 
 ### Step 12: Suggest next step
 
-- Recipe runner / MCP tool → "Next: `/vp-baseline-compare` to measure vs B1/B2."
+- Recipe runner / bin script → "Next: `/vp-baseline-compare` to measure vs B1/B2."
 - Hparams-only → "Next: `/vp-spike` to test variants with this config."
 - Exploratory → "Implementation done. Consider `/vp-hypothesis` to formalize before more time."
 - Attacker component → "Next: `/vp-attack` to validate against the three official conditions."
@@ -269,10 +269,9 @@ TEL_DUR=$(( TEL_END - TEL_START ))
 
 - `LICENSE_VIOLATION` — diff introduces VP2024 GPLv3 reference
 - `BASELINE_TESTS_RED` — tests already failing before implementation
-- `TARGET_OUT_OF_SCOPE` — path not under recipes/ or mcp-server/tools/
+- `TARGET_OUT_OF_SCOPE` — path not under the recipe directory
 - `PLACEHOLDER_HPARAMS` — YAML has TODO / FILL_ME / null / ""
-- `CONTRACT_VIOLATION` — recipe runner missing required CLI arg or JSON output shape; MCP tool raises unhandled exception
-- `REPRO_CHECK_FAIL` — `vp_check_reproducibility` returned FAIL
+- `CONTRACT_VIOLATION` — recipe runner missing required CLI arg or JSON output shape
+- `REPRO_CHECK_FAIL` — `/vp-repro-check` returned FAIL
 - `TESTS_REGRESSED` — at least one test that passed at Step 4 fails at Step 9
 - `RUFF_DIRTY` — `ruff check .` reports issues `--fix` didn't resolve
-- `MCP_UNREACHABLE` — `vp_log_experiment` or `vp_check_reproducibility` transport error

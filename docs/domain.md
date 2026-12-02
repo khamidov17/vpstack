@@ -45,9 +45,9 @@ More aggressive anonymization raises EER (good) but also raises WER (bad). Every
 Do NOT use hardcoded numbers from older challenge years. Run the actual baselines on your VP2026 data.
 
 - **B1 (McAdams):** Signal-processing only. No GPU. Fast (~5min CPU). Weak anonymization. The floor to beat.
-  - Run: `python3 /tmp/vp_b1_run.py  # write this script using the McAdams template in /vp-baseline-compare --data_path PATH --output_format json --seed 42`
+  - Run: `vpstack-b1 --data_path PATH --output_format json --seed 42`
 - **B2 (HuBERT + ECAPA-TDNN + HiFi-GAN):** Neural. Requires GPU. Strong anonymization. The real target.
-  - NOT YET IMPLEMENTED in vpstack v0.2. Recipe exits 2 with BASELINE_NOT_IMPLEMENTED.
+  - Drive your installed VP2026 B2 recipe with `vpstack-b2 --backend external`.
 
 Log your B1 run as `exp_id="b1-reference"` so it anchors your experiment comparisons.
 
@@ -154,7 +154,7 @@ A valid submission directory must contain:
 
 ```bash
 # Run B1 anonymization + eval
-python3 /tmp/vp_b1_run.py  # write this script using the McAdams template in /vp-baseline-compare \
+vpstack-b1 \
   --data_path PATH --output_format json --seed 42
 
 # Run attacker

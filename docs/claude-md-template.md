@@ -46,7 +46,7 @@ If EER improves but WER tanks, that's not a win. Voice privacy requires both.
 **Challenge-specific numbers you must NOT hardcode from previous years:**
 - B1 EER, B2 EER, WER: these are VP2026-specific. Different data, different trial lists.
 - Run `/vp-baseline-compare` on your VP2026 data to get the correct reference values.
-- Log them with `vp_log_experiment(exp_id='b1-reference', ...)` so they anchor the leaderboard.
+- Log them as an experiment (the skills do this automatically) so they anchor `vpstack-brain top`.
 - The VP2026 Eval Plan PDF from the challenge organizers is the authoritative source.
 
 **The privacy/utility tradeoff:** Aggressive anonymization increases EER but also increases WER. Every ablation experiment must report BOTH metrics.
@@ -111,33 +111,27 @@ Run `/vp-repro-check` to validate. Note: vpstack version is NOT part of the repr
 | `<repo>/data/` *(your convention)* | Symlinks to VP2026 data; never bundled |
 | `~/.vpstack/projects/{slug}/hypotheses/` | `/vp-hypothesis` output |
 | `~/.vpstack/projects/{slug}/spikes/` | `/vp-spike` output |
-| `~/.vpstack/projects/{slug}/experiments/{id}/` | All `vp_log_experiment` writes |
+| `~/.vpstack/projects/{slug}/experiments/{id}/` | Experiment logs written by the skills |
 | `~/.vpstack/projects/{slug}/reports/` | `/vp-writeup` output |
 
 ## When AI agents help in this project
 
 **Default to using vpstack skills** instead of writing one-off scripts:
 
-**At the start of every session, call `vp_get_context` first.** It returns the researcher's best EER so far, last experiment, active hypothesis, EER trend, and any logged learnings — in one call, under 600 tokens. Do not ask the researcher to re-explain their setup.
+**At the start of every session, run `/vp-context-restore` first** (or `vpstack-brain list` and `vpstack-learnings-search`). It recovers the active hypothesis, last experiment and logged learnings. Do not ask the researcher to re-explain their setup.
 
 | User asks | AI should | Don't do |
 |---|---|---|
-| "Where was I?" / session start | Call `vp_get_context` | Ask the researcher to explain their setup |
-| "Which was my best run?" | Call `vp_get_leaderboard` | Read experiments one at a time |
+| "Where was I?" / session start | Run `/vp-context-restore` | Ask the researcher to explain their setup |
+| "Which was my best run?" | Run `vpstack-brain top --metric eer` | Read experiments one at a time |
 | "How does my system compare to baseline?" | Use `/vp-baseline-compare` | Write a one-off comparison script |
 | "Test if X improves EER" | Use `/vp-hypothesis` then `/vp-spike` | Run experiments without a logged hypothesis |
 | "Run the attacker against my system" | Use `/vp-attack` | Train ECAPA from scratch each time |
 | "Verify this is reproducible" | Use `/vp-repro-check` | Hand-check seed/splits |
 | "Write up what we did" | Use `/vp-writeup` | Generate prose with citations (hallucinated — vpstack explicitly refuses) |
-| Something unexpected went wrong | Call `vp_get_learnings` first | Start debugging blind |
+| Something unexpected went wrong | Run `vpstack-learnings-search` first | Start debugging blind |
 
-**When in doubt**, look up the canonical reference for a component via:
-```python
-mcp_client.call("vp_get_component_info", {"component_name": "hubert"})
-# Known: hubert, contentvec, wavlm, ecapa-tdnn, hifi-gan, mcadams, plda
-```
-
-Returns description, tradeoffs, known_issues, papers, and license — no hallucination. Also check `known_issues` before debugging — many failure modes are already catalogued.
+**When in doubt**, read `docs/domain.md` in the vpstack checkout (`~/.claude/skills/vpstack/docs/domain.md`) for component tradeoffs and known failure modes (HuBERT, ContentVec, WavLM, ECAPA-TDNN, HiFi-GAN, McAdams, PLDA). Check its known-issues sections before debugging.
 
 ---
 

@@ -13,8 +13,6 @@
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-
 cmd_hash() {
   local file="$1"
   if command -v sha256sum >/dev/null 2>&1; then

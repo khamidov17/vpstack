@@ -4,6 +4,15 @@ All notable changes to vpstack are documented here. Format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
+### Changed (portfolio hardening)
+- CI now runs shellcheck and a bats test suite over the `bin/` tools; the placeholder Python install steps are gone.
+- LICENSE is the verbatim Apache-2.0 text; copyright and attribution moved to NOTICE.
+- README rewritten; long-form design notes moved to `docs/`. Added credits for gstack (MIT).
+- `vpstack-update-check` reads `VERSION` from the GitHub repo; `vpstack-telemetry-log` has no default endpoint (nothing is sent unless one is configured); `vpstack-upgrade` does a `git pull --ff-only` instead of calling npm.
+- Removed stale MCP / PyPI / npm-publish references and dead `/tmp/vp_b1_run.py` instructions; skill commit template no longer adds co-author trailers.
+
 ### Added (dependency manager + skill prompts, 2026-04-29)
 - **`bin/vpstack-deps`** — runtime dependency manager for the ML binaries. Subcommands: `check <feature>` (probe imports), `install <feature>` (run pip install, picks `--user` outside venv), `list` (status of every feature), `packages <feature>` (emit pip args). Features map to ML binary capabilities: `b1` → `numpy scipy soundfile`, `score` → `speechbrain torch torchaudio`, `wer` → `openai-whisper torch`, `utmos` → `speechmos torch torchaudio`, `b2-pool` → `speechbrain torch torchaudio`, `b2-sbvc` → `speechbrain>=0.5.16 torch torchaudio`.
 - **Skills now prompt before pip install.** `/vp-spike`, `/vp-attack`, `/vp-baseline-compare`, `/vp-eval` each probe `vpstack-deps check <feature>` before invoking a binary. If a package is missing, the skill surfaces the exact pip command and asks via `AskUserQuestion` (Install / Manual / Skip) — never silently mutates the user's Python environment. Replaces the previous behavior where the binary returned an opaque `DEPS_MISSING` JSON and the user had to figure out what to run.

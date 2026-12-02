@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # vpstack-update-check — check for new vpstack version, print UPGRADE_AVAILABLE if behind.
 #
-# - Pings the version endpoint (default: https://vpstack.dev/api/version) with 1s timeout.
+# - Pings the version endpoint (default: https://raw.githubusercontent.com/khamidov17/vpstack/main/VERSION) with 1s timeout.
 # - Cached for 6 hours via mtime on ~/.vpstack/cache/version-check.
 # - Network failure = silent skip (never blocks the workflow).
 # - Output: nothing OR  "UPGRADE_AVAILABLE <installed> <latest>"
@@ -61,7 +61,7 @@ fi
 
 # Resolve endpoint
 ENDPOINT=$("$(dirname "$0")/vpstack-config" get version_endpoint 2>/dev/null || true)
-[ -z "$ENDPOINT" ] && ENDPOINT="https://vpstack.dev/api/version"
+[ -z "$ENDPOINT" ] && ENDPOINT="https://raw.githubusercontent.com/khamidov17/vpstack/main/VERSION"
 
 # Fetch latest. F9 fix: 2s timeout (was 1s — too tight under modest network latency,
 # would defeat the cache-update path on first call). 6h cache window absorbs the

@@ -19,7 +19,7 @@ vpstack is **voice-privacy research infrastructure for AI coding agents**. It en
 
 ## Architecture in one paragraph
 
-`bin/` is bash scripts (orchestration primitives). `skills/vp-*/SKILL.md` are markdown workflows — Claude reads them and executes bash commands. No MCP server. No Python code in the repo. Skills tell Claude what commands to run; Claude is the intelligence; bash is the execution layer. This is the gstack pattern applied to voice-privacy research. State is written to `~/.vpstack/projects/{slug}/` via the Write tool directly.
+`bin/` is bash scripts (orchestration primitives). `skills/vp-*/SKILL.md` are markdown workflows — Claude reads them and executes bash commands. No MCP server. No Python code in the repo. Skills tell Claude what commands to run; Claude is the intelligence; bash is the execution layer. The skill-pack shape is adapted from gstack (see README credits). State is written to `~/.vpstack/projects/{slug}/` via the Write tool directly.
 
 ---
 
@@ -88,25 +88,24 @@ The `Recommendation:` line is mandatory. Users need to know the right answer, no
 
 ### Implement a recipe (B2, attacker, etc.)
 
-Each `recipes/VP2026/{name}/run.py` has a docstring with the full implementation specification. Read it. The contract is:
+A recipe is any executable you drive through `vpstack-b2 --backend external`. The contract is:
 - CLI args: `--data_path` (or `--anonymized_path` etc.), `--seed`, `--output_format json|human`
 - On success: print a single JSON line on stdout with the documented schema
 - On failure: print to stderr, exit non-zero
-- Stream progress to stderr every 30 seconds for runs >15min (per MCP long-running-tool contract)
+- Stream progress to stderr every 30 seconds for runs >15min 
 - Honor `torch.use_deterministic_algorithms(True)` if hparams request it
 - Lazy-fetch model weights via `huggingface_hub.snapshot_download()` — never bundle
 
 ### Run tests
 
 ```bash
-pytest                 # 40 deterministic tests
-pytest -m gpu          # additionally run GPU-marked tests (CG1/CG2 reproducibility — needs GPU + VP2026 data)
-pytest tests/activation tests/telemetry  # quick subset (~10s)
+bats tests/            # deterministic tests for the bin/ tools (no GPU, no datasets)
+shellcheck bin/vpstack-*   # static analysis (skip the Node-based vpstack-install)
 ```
 
 ### Update a release version
 
-Bump `VERSION` AND `package.json::version` AND `mcp-server/pyproject.toml::version` AND `speechbrain_voice_anon/pyproject.toml::version` together. The CI workflow (`.github/workflows/ci.yml::package-lint`) verifies they all match.
+Bump `VERSION` AND `package.json::version` together. The CI workflow (`.github/workflows/ci.yml::package-lint`) verifies they all match.
 
 ---
 
@@ -156,6 +155,6 @@ Per [DESIGN.md](DESIGN.md) "v0.1 Explicit Non-Goals":
 - No per-project version pinning. (gstack pattern; tradeoff acknowledged.)
 - No citation generation in `/vp-writeup` (LLM hallucination risk).
 - No HuggingFace leaderboard, no GitHub Action CI integration in v0.1.
-- No remote MCP server (stdio-only).
+- No MCP server.
 
 Don't add any of these without updating DESIGN.md and getting explicit user sign-off.

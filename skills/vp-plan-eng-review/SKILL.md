@@ -5,7 +5,7 @@ description: |
   Voice-privacy engineering review. Layers on top of the generic /plan-eng-review with 18
   VP-specific quality gates: GPLv3 isolation, runtime model fetch, held-out test split safety,
   the 5 reproducibility checks, three attacker conditions, VP2026 submission format (CSV +
-  Mixed gender + rank/zip), recipe interface contract, 16 kHz PCM, MCP ToolResult contract,
+  Mixed gender + rank/zip), recipe interface contract, 16 kHz PCM, binary output contract,
   telemetry allowlist, atomic state writes. Use when the user asks to "review my voice-anon
   plan", "vp eng review", or before /vp-ship on a research-correctness change. (vpstack)
   Voice triggers: "vp eng review", "voice anon plan review", "review the privacy plan", "plan review".
@@ -139,14 +139,13 @@ For every FAIL or UNCERTAIN, follow the gstack AskUserQuestion format: re-ground
 
 **Red flag:** `vpstack-telemetry-log` grew a key but the sanitization test didn't change. CG4 violation in waiting.
 
-### Gate 6: MCP `ToolResult` contract + ERROR_CODES allowlist [P0 — interface]
+### Gate 6: Binary output contract [P0 — interface]
 
-**What it checks:** New MCP tools return `ok()` / `err(code, ...)` from `errors.py`. Every error code is in `ERROR_CODES`. No raw exceptions escape. CLAUDE.md rule #5.
+**What it checks:** New or changed `bin/vpstack-*` scripts print a single JSON object on stdout for success, send diagnostics to stderr, and exit non-zero on failure. No raw stack traces escape. CLAUDE.md rule #5.
 
 **How to verify:**
-- For new files in `mcp-server/vpstack_mcp/tools/`, confirm `from vpstack_mcp.errors import ToolResult, ok, err` and that the top-level handler is wrapped in `try / except`.
-- Grep for `raise ` inside tool handlers — any uncaught raise is a violation.
-- For each `err("FOO", ...)`, check `FOO ∈ ERROR_CODES`.
+- For each changed binary, run it with `--help` and with missing required args; confirm a clean error message and a non-zero exit.
+- Grep for unguarded `python3 -` heredocs that can raise without a `try / except`.
 
 ### Gate 7: VP2026 submission format (post-2026-04-28 audit) [P0 — submission]
 
@@ -161,13 +160,13 @@ For every FAIL or UNCERTAIN, follow the gstack AskUserQuestion format: re-ground
 
 **What it checks:** Any new code writing to `~/.vpstack/projects/{slug}/` uses write-tmp → fsync → rename → fsync-parent. CLAUDE.md rule #7. CG7.
 
-**How to verify:** Grep new writers for `os.fsync`, `os.replace`. Compare against `_atomic_write_json` in `mcp-server/vpstack_mcp/tools/log_experiment.py`. Reject naive `json.dump(data, open(path, "w"))`.
+**How to verify:** Grep new writers for `os.fsync`, `os.replace`. Reject naive `json.dump(data, open(path, "w"))`.
 
 ### Gate 9: 5 reproducibility checks [P0 — research-correctness]
 
-**What it checks:** Any new recipe / hparams config satisfies `vp_check_reproducibility`: pinned int seed, explicit splits, declared checkpoints + `checkpoints.lock`, no placeholder hparams, deterministic mode OR n_seeds ≥ 3.
+**What it checks:** Any new recipe / hparams config satisfies `/vp-repro-check`: pinned int seed, explicit splits, declared checkpoints + `checkpoints.lock`, no placeholder hparams, deterministic mode OR n_seeds ≥ 3.
 
-**How to verify:** Run `vp_check_reproducibility` on the new YAML. Search diff for `seed: auto`, `splits: auto`, `TODO`, `FILL_ME`, `null` in hparams.
+**How to verify:** Run `/vp-repro-check` on the new YAML. Search diff for `seed: auto`, `splits: auto`, `TODO`, `FILL_ME`, `null` in hparams.
 
 ### Gate 10: Attacker-training determinism (CUDA non-determinism) [P0 if attacker code touched]
 

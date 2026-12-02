@@ -4,7 +4,7 @@ version: 0.1.0-dev
 description: |
   Voice-privacy QA pass on a project before commit / submission / handoff. Orchestrates
   vpstack's existing checks: /vp-repro-check, a fast /vp-attack lazy_informed smoke run,
-  vp_check_submission validation, and pytest of any project-level tests. Distinct from
+  submission-format validation (vpstack-eval), and pytest of any project-level tests. Distinct from
   generic gstack /qa (which is web-app QA — vpstack has no web UI). Use before /vp-ship,
   before sending to a labmate, or any time you want a "is this work shippable" check.
   (vpstack)

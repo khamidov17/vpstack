@@ -19,7 +19,7 @@ Last audited: 2026-04-27
 | HuBERT | `facebook/hubert-base-ls960` | Apache 2.0 | YES (with NOTICE) | YES |
 | ECAPA-TDNN | `speechbrain/spkrec-ecapa-voxceleb` | Apache 2.0 | YES (with NOTICE) | YES (caveat: VoxCeleb training data) |
 | HiFi-GAN | jik876/hifi-gan + LibriTTS-fine-tuned anon vocoder | MIT | YES (preserve copyright) | YES |
-| SpeechBrain | framework dep | Apache 2.0 | declare as PyPI dep | YES |
+| SpeechBrain | framework dep | Apache 2.0 | installed on demand via `vpstack-deps` | YES |
 
 **Action:** Use `huggingface_hub.snapshot_download()` or SpeechBrain's `Pretrained.from_hparams()` for lazy weight download on first use. Host the fine-tuned anonymization HiFi-GAN under MIT on a HuggingFace Hub repo (preserve Jungil Kong 2020 copyright).
 
@@ -38,7 +38,7 @@ Last audited: 2026-04-27
 
 ---
 
-## Five concrete blockers to resolve before PyPI publish
+## Licensing rules for contributors
 
 1. **Do not import or vendor any VP2024 GPLv3 source files.** Re-implement B1 (McAdams, signal processing only — trivial) and B2 (HuBERT + ECAPA + HiFi-GAN — re-implement using anthologies + papers) from the VoicePrivacy 2024 Eval Plan PDF (https://inria.hal.science/hal-04531444v1/). The eval plan itself is not GPL.
 2. **Ship `THIRD_PARTY_LICENSES` (or `NOTICE`) file** in repo root listing:
@@ -47,7 +47,7 @@ Last audited: 2026-04-27
    - CC-BY citation for LibriSpeech / LibriTTS
 3. **Do not bundle VoxCeleb / IEMOCAP / VP2026 trial audio in CI fixtures.** Use small LibriSpeech-derived clips (CC-BY) for `tests/fixtures/`.
 4. **Pick vpstack repo license** — Apache 2.0 recommended (matches HuBERT/ECAPA/SpeechBrain). MIT also acceptable. Avoid GPL.
-5. **Re-verify VP2026 trial-data license terms** once organizers publish the 2026 data agreement. The 2026 challenge plan was released 2026-03-17 — recent enough that terms could shift. Re-check before any v0.1 release.
+5. **Re-verify VP2026 trial-data license terms** once organizers publish the 2026 data agreement. The 2026 challenge plan was released 2026-03-17 — recent enough that terms could shift. Re-check before relying on trial-data terms.
 
 ---
 

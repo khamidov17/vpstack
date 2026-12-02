@@ -65,7 +65,6 @@ git diff "$BASE"...HEAD --name-only | head -20
 
 Categorize:
 - **Recipe changed** (under `your project code in `) → must run repro-check + baseline compare before ship
-- **MCP tool changed** (under `mcp-server/`) → must run pytest -m "not gpu"
 - **Skill changed** (under `skills/`) → must validate SKILL.md frontmatter
 - **bin/ changed** → must `bash -n` syntax-check
 - **Test changed only** → run those tests
@@ -144,11 +143,11 @@ Ask via AskUserQuestion:
 > "Current VERSION: $CURRENT_VERSION. Bump to:"
 >
 > A) Patch (0.1.0-dev → 0.1.1-dev) — bug fix
-> B) Minor (0.1.0-dev → 0.2.0-dev) — new skill / new MCP tool / non-breaking change
+> B) Minor (0.1.0-dev → 0.2.0-dev) — new skill / new bin tool / non-breaking change
 > C) Major (0.1.0-dev → 1.0.0-dev) — breaking API change
 > D) No bump — just commit and push at current version
 
-If user picks A/B/C: update `VERSION`, `package.json::version`, `mcp-server/pyproject.toml::version`, `your project code in pyproject.toml::version` together (the CI workflow `package-lint` enforces they match).
+If user picks A/B/C: update `VERSION` and `package.json::version` together (the CI workflow `package-lint` enforces they match).
 
 ### Step 8: CHANGELOG entry
 
@@ -161,14 +160,12 @@ If user accepted a version bump, append entry to CHANGELOG.md under `## [Unrelea
 
 ### Step 9: Commit
 
-Stage only files in the diff (NOT `git add -A` — risk of bundling secrets). Commit message follows gstack pattern:
+Stage only files in the diff (NOT `git add -A` — risk of bundling secrets). Commit message format:
 
 ```
 {type}: {one-line summary}
 
 {body — what changed, why, any user-impacting notes}
-
-Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
 ```
 
 Where `{type}` is one of: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`.

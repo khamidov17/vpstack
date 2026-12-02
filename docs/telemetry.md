@@ -38,7 +38,7 @@ The implementation in `bin/vpstack-telemetry-log` enforces a strict allowlist. T
 {"skill", "outcome", "vpstack_version", "ts", "duration_s", "device_id", "error_class"}
 ```
 
-Any key not in this set is dropped before serialization. This is enforced both at construction (in the Python helper) AND at the final filter step (defense in depth). Tested in `tests/telemetry/test_payload_sanitization.py::test_payload_keys_are_strict_allowlist`.
+Any key not in this set is dropped before serialization. This is enforced both at construction (in the embedded Python helper) AND at the final filter step (defense in depth). Tested in `tests/telemetry_update.bats` ("community payload only contains allowlisted keys").
 
 ## Allowlist for values
 
@@ -63,26 +63,21 @@ if [ "$MODE" = "off" ]; then
 fi
 ```
 
-The script returns before reading any input args (so even if you tried to inject something via `--skill`, it wouldn't matter — the script never gets that far). Tested in `tests/telemetry/test_off_mode_zero_network.py`.
+The script returns before reading any input args (so even if you tried to inject something via `--skill`, it wouldn't matter — the script never gets that far). Tested in `tests/telemetry_update.bats` ("default mode is off and makes no network call").
 
 ## Network failure handling
 
 Telemetry POSTs run in the background with a 2-second timeout and zero retries. If the endpoint is unreachable, slow, or returns 500, the user sees nothing — the skill workflow is never blocked. Errors are dropped silently because they don't affect researcher work.
 
-## Self-hosted endpoint
+## Endpoint
 
-The default endpoint is `https://telemetry.vpstack.dev/v1/event`. This is a vpstack-maintained Cloudflare Worker that:
-
-- Accepts POST with the documented payload schema only.
-- Logs to KV with a 90-day retention.
-- Publishes the schema on the same domain so users can audit what is/isn't stored.
-- Has no authentication (it's anonymous by design — auth would require user identity, which is the opposite of the privacy posture).
-
-You can point at your own endpoint (e.g., for a research lab that wants to self-host its own aggregate stats):
+There is **no default endpoint**: vpstack does not run a telemetry backend. Even in `anonymous` or `community` mode nothing is sent until you point it at a collector you control:
 
 ```bash
-vpstack-config set telemetry_endpoint https://your-server.example.com/event
+vpstack-config set telemetry_endpoint https://collector.example.org/v1/event
 ```
+
+Use `vpstack-telemetry-log --dry-run ...` to see the exact payload that would be sent.
 
 ## Auditing
 

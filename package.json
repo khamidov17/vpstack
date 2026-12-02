@@ -1,7 +1,7 @@
 {
   "name": "vpstack",
-  "version": "0.3.0-dev",
-  "description": "VP2026 voice-privacy toolkit for AI coding agents (Claude Code, Codex, Cursor). Domain-aware markdown skills + bash workflows. No MCP server.",
+  "version": "0.3.0",
+  "description": "VoicePrivacy 2026 toolkit for AI coding agents (Claude Code, Codex, Cursor): domain-aware markdown skills plus bash tools. No MCP server.",
   "keywords": [
     "voice-anonymization",
     "voice-privacy",
@@ -9,18 +9,17 @@
     "speech",
     "speechbrain",
     "claude-code",
-    "mcp",
     "anthropic"
   ],
-  "homepage": "https://github.com/vpstack/vpstack",
+  "homepage": "https://github.com/khamidov17/vpstack",
   "bugs": {
-    "url": "https://github.com/vpstack/vpstack/issues"
+    "url": "https://github.com/khamidov17/vpstack/issues"
   },
   "license": "Apache-2.0",
   "author": "vpstack contributors",
   "repository": {
     "type": "git",
-    "url": "https://github.com/vpstack/vpstack.git"
+    "url": "git+https://github.com/khamidov17/vpstack.git"
   },
   "bin": {
     "vpstack": "bin/vpstack-install",
@@ -36,10 +35,14 @@
     "skills/",
     "VERSION",
     "LICENSE",
+    "NOTICE",
     "THIRD_PARTY_LICENSES.md",
     "README.md"
   ],
   "engines": {
     "node": ">=18"
+  },
+  "scripts": {
+    "test": "bats tests/"
   }
 }

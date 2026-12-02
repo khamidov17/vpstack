@@ -73,5 +73,5 @@ You can also force this with the `--headless` flag if you want explicit behavior
 - **Symlink loops** in parent walk — bounded by the 16-level cap.
 - **Both markers present** — `disabled` always wins, with a warning to stderr.
 - **Marker outside git toplevel but inside `$HOME`** — found (walk continues past git boundary up to HOME).
-- **Deeply nested CWD** (>8 levels under marker) — found (regression test in `tests/activation/test_non_voice_silent.py::test_disabled_marker_found_from_deeply_nested_subdir`).
+- **Deeply nested CWD** (>8 levels under marker) — found.
 - **CI / no-TTY** — auto-headless, no hangs.

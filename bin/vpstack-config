@@ -2,10 +2,10 @@
 # vpstack-config — get / set / list user config values at ~/.vpstack/config.json
 #
 # Known keys:
-#   telemetry            off | anonymous | community  (default: anonymous after first prompt)
-#   telemetry_endpoint   URL                          (default: https://telemetry.vpstack.dev/v1/event)
+#   telemetry            off | anonymous | community  (default: off)
+#   telemetry_endpoint   URL                          (default: unset — no network calls are made until you set one)
 #   version_check        true | false                 (default: true)
-#   version_endpoint     URL                          (default: https://vpstack.dev/api/version)
+#   version_endpoint     URL                          (default: https://raw.githubusercontent.com/khamidov17/vpstack/main/VERSION)
 #   activation_override  ask | auto | never           (default: ask)
 #   skip_eng_review      true | false                 (default: false)
 #

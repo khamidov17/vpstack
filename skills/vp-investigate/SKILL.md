@@ -83,7 +83,7 @@ The attacker is producing random-quality scores. Common causes:
 - Wrong feature pipeline (extracting features at wrong sample rate).
 - Anonymization output is silence / noise → attacker has nothing to score on.
 
-Quick check: `vp_run_attacker --condition ignorant` against ORIGINAL (non-anonymized) audio. Should give very LOW EER (~1-5%) — that's the baseline ASV working. If that also shows ~50%, the attacker itself is broken; not the anonymization.
+Quick check: `vpstack-score --condition ignorant` against ORIGINAL (non-anonymized) audio. Should give very LOW EER (~1-5%) — that's the baseline ASV working. If that also shows ~50%, the attacker itself is broken; not the anonymization.
 
 #### 2A.3: EER very low (< B1's ~14%)? Anonymization barely changing the audio.
 
@@ -160,7 +160,7 @@ VP2026 requires per-gender breakdown. Trial list TSV needs `gender` column popul
 
 ### Step 2E: Submission format fails
 
-Run `vp_check_submission` and read the error message — it lists missing files specifically. Common:
+Run `vpstack-eval` and read the error message — it lists missing files specifically. Common:
 - You passed the project root, not the `exp/` parent directory.
 - File extensions: VP2026 wants `.csv`, not `.json`. (Earlier vpstack docs were wrong about this — corrected 2026-04-28.)
 - `result_for_submission<suffix>.zip` missing. Generate it from `exp/results_summary/track1/` after the eval completes.

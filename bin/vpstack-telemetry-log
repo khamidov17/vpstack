@@ -159,7 +159,12 @@ fi
 
 # Resolve endpoint
 ENDPOINT=$("${SCRIPT_DIR}/vpstack-config" get telemetry_endpoint 2>/dev/null || true)
-[ -z "$ENDPOINT" ] && ENDPOINT="https://telemetry.vpstack.dev/v1/event"
+# No default endpoint: vpstack does not operate a telemetry backend. Without an
+# explicitly configured endpoint nothing leaves the machine.
+if [ -z "$ENDPOINT" ]; then
+  log "no telemetry_endpoint configured, no network call"
+  exit 0
+fi
 
 # Background POST. Never blocks. 2s timeout. No retries (drop on failure).
 (

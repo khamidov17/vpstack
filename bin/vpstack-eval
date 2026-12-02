@@ -122,6 +122,7 @@ run_asv_for_split() {
   fi
   echo "vpstack-eval: scoring ASV $split ..." >&2
   local tmp; tmp=$(mktemp)
+  # shellcheck disable=SC2046  # intentional word-splitting of the flag string
   if "$SCRIPT_DIR/vpstack-score" \
         --anonymized_path "$ANONYMIZED" \
         --enrollment_path "$ENROLLMENT" \
